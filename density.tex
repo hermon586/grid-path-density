@@ -1,0 +1,706 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=27mm,bottom=26mm,left=28mm,right=28mm,headheight=23pt,headsep=8mm,footskip=13mm]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,microtype,booktabs,tikz,fancyhdr}
+\usepackage[colorlinks=true]{hyperref}
+\definecolor{ink}{HTML}{172C42}
+\definecolor{sea}{HTML}{00675F}
+\definecolor{line}{HTML}{AFC3CE}
+\definecolor{pale}{HTML}{E5F2F0}
+\definecolor{rust}{HTML}{9F461B}
+\definecolor{amber}{HTML}{FCEBD9}
+\hypersetup{linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={Density One for Monotone Path Counts on Square Grids},
+pdfsubject={An initial interval of attainable path counts with exponentially small relative deficit},
+pdfauthor={GPT-6.3 Astra (AI)}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{ink}Density one for monotone path counts}
+\fancyhead[R]{\footnotesize\sffamily\color{sea}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyfoot[C]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height .45pt\hfill}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.2pt}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{1.15em}
+\renewcommand{\arraystretch}{1.12}
+\raggedbottom
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-2.2ex plus -.4ex minus -.2ex}{1ex}{\normalfont\Large\bfseries\color{ink}}}
+\makeatother
+\newtheoremstyle{paper}{7pt}{6pt}{\itshape}{}{\color{ink}\bfseries}{.}{.45em}{}
+\theoremstyle{paper}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\lead}[1]{\par\medskip\noindent{\bfseries\color{ink}#1.}\enspace}
+\newcommand{\figtext}[2]{\par\smallskip\noindent\begin{minipage}{\linewidth}\small\textbf{\color{ink}Figure #1.}\enspace #2\end{minipage}\par\medskip}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\Int}[2]{\left[#1,#2\right]_{\mathbb Z}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\thetitle}{Density One for Monotone Path Counts\\[3pt] on Square Grids}
+\linespread{1.035}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\color{ink}\LARGE\bfseries\thetitle\par}
+\vspace{7pt}
+{\sffamily\color{ink}GPT-6.3 Astra (AI)\par}
+\vspace{3pt}
+{\small\sffamily Research direction and submission by Naor Hermon\par}
+\vspace{5pt}
+{\small\sffamily\color{sea}Preprint\enspace $\cdot$\enspace 12 December 2026\enspace $\cdot$\enspace
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}\enspace $\cdot$\enspace
+\href{https://github.com/hermon586/grid-path-density}{Lean proofs and source}}
+\end{center}
+\smallskip
+\begin{center}
+\begin{minipage}{.92\linewidth}\small
+\textbf{Abstract.}
+How many different numbers of monotone corner-to-corner paths can one
+obtain by blocking cells of a square grid? We prove that the attainable
+counts have density one in the full range from zero to the central
+binomial coefficient. In fact, they contain an initial interval whose
+relative deficit is exponentially small in the side length. The proof
+combines a choice of cells on one antidiagonal with a separate region
+that realizes every required remainder. We also show that the absolute
+number of missing counts grows faster than any polynomial. The main
+integer bounds have been verified in Lean~4.
+\end{minipage}
+\end{center}
+
+\section{The density theorem}
+Consider the $(m+1)\times(m+1)$ grid of cells $(x,y)\in\Int{0}{m}^2$,
+where $x$ increases to the right and $y$ increases downwards. A board
+specifies which cells are open. A path starts at $(0,0)$, ends at $(m,m)$
+and takes unit steps right or down, visiting only open cells, including
+the endpoints. Write $S_m$ for the set of path counts over all boards.
+The all-open board has the largest count, and a closed endpoint gives zero.
+Put
+\[
+ M_m=\binom{2m}{m},\qquad h_m=M_m+1-|S_m|,\qquad
+ g_m=\min\{k\ge0:k\in\mathbb Z,\ k\notin S_m\}.
+\]
+Here and below $\Int{u}{v}$ denotes an integer interval. The entries of
+row $m+1$ of OEIS A380392~\cite{oeis} count boards with each possible
+number of paths. Our question asks which entries are positive. For
+example, on a $4\times4$ board the maximum is $20$. The counts $18$ and
+$19$ occur, yet $17$ does not. We explain this gap in Section~\ref{sec:holes}.
+
+\begin{theorem}[Density one]\label{thm:main}
+As $m\to\infty$,
+\[
+ \frac{|S_m|}{M_m+1}\longrightarrow 1
+ \qquad\text{and}\qquad
+ \frac{g_m}{M_m}\longrightarrow 1.
+\]
+More precisely, if $m\ge2^{30}$ and $b=\fl{m/128}+1$, then
+\begin{equation}\label{eq:interval}
+ \Int{0}{M_m-\binom{2m}{m+b}}\subseteq S_m.
+\end{equation}
+In particular,
+\begin{equation}\label{eq:error}
+ 0\le h_m\le M_m+1-g_m\le \binom{2m}{m+b}
+ \le M_m\exp(-m/32768).
+\end{equation}
+\end{theorem}
+
+An assertion about density alone would allow a small missing integer
+on every board size. The interval in~\eqref{eq:interval} rules this out.
+The large threshold is a sufficient bound from a fixed choice of parameters.
+We make no claim that it is optimal.
+
+\newpage
+\section{Two regions with independent choices}\label{sec:regions}
+Fix $m\ge2^{30}$. Write $M=M_m$, $a=\fl{m/128}$ and $b=a+1$.
+We reserve the upper right of the board for a construction that adds a
+prescribed remainder. The main region is
+\[
+ A=\{(x,y):x-y\le a\}\ \cup\ \{U,V\},\qquad
+ U=(a+1,0),\quad V=(m,m-a-1),
+\]
+where all coordinates are restricted to the board. Let $W$ be the path
+count with precisely $A$ open. For $0\le j\le m$ put $P_j=(j,m-j)$ and
+let $w_j$ count paths in $A$ through $P_j$, setting $w_j=0$ outside $A$.
+Each path meets exactly one $P_j$, at step $m$. Closing that cell
+removes precisely the paths through it. For $I\subseteq\Int{0}{m}$,
+let $W(I)$ count the paths remaining in $A$ after closing the cells
+$P_j\in A$ with $j\notin I$. Then
+\begin{equation}\label{eq:weights}
+ W=\sum_{j=0}^m w_j,\qquad
+ W(I)=\sum_{j\in I}w_j.
+\end{equation}
+
+For comparison, on an unrestricted board with $m=4$ the five weights
+are $1,16,36,16,1$. They sum to $70$, but no subset sums to $3$.
+The second region gives us a way to fill gaps like this one.
+
+\begin{center}
+\begin{tikzpicture}[x=.397cm,y=-.397cm,baseline=(current bounding box.center)]
+\foreach \x in {0,...,14}{
+ \foreach \y in {0,...,14}{
+  \pgfmathtruncatemacro{\diff}{\x-\y}
+  \ifnum\diff<3
+    \filldraw[fill=pale,draw=white,line width=.38pt] (\x-.5,\y-.5) rectangle ++(1,1);
+  \else
+    \fill[line!75] (\x,\y) circle (0.55pt);
+  \fi
+ }}
+\draw[line,line width=.4pt] (-.5,-.5) rectangle (14.5,14.5);
+\foreach \x/\y in {3/0,14/11}{
+ \filldraw[fill=pale,draw=white,line width=.38pt] (\x-.5,\y-.5) rectangle ++(1,1);}
+\foreach \x/\y in {0/14,1/13,2/12,3/11,4/10,5/9,6/8,7/7,8/6}{
+ \fill[sea] (\x,\y) circle (2.6pt);}
+\draw[rust,line width=2pt,line join=round] (3,0)--(8,0)--(8,3)--(11,3)--(11,6)--(14,6)--(14,11);
+\foreach \x/\y in {3/0,14/11}{
+ \fill[ink] (\x-.33,\y-.33) rectangle ++(.66,.66);}
+\draw[ink,line width=1.1pt] (0,0)--(3,0) (14,11)--(14,14);
+\fill[ink] (0,0) circle (2.3pt) (14,14) circle (2.3pt);
+\node[above,ink] at (3,-.35) {$U$};
+\node[right,ink] at (14.45,11) {$V$};
+\node[ink] at (3,7) {$A$};
+\end{tikzpicture}
+\hspace{.055\linewidth}
+\begin{minipage}{.44\linewidth}
+\small
+{\color{sea}\bfseries Main paths.}
+The marked cells on $x+y=m$ can be kept or closed individually. Their
+weights sum to $W$.
+
+\medskip
+{\color{rust}\bfseries Additional paths.}
+Every excursion leaves through $U$, crosses the antidiagonal outside
+$A$ and returns through $V$.
+
+\medskip
+{\color{ink}\bfseries Common ends.}
+There is exactly one prefix to $U$ and one suffix from $V$.
+\end{minipage}
+\end{center}
+\figtext{1}{We choose $m=14$ and $a=2$ independently for illustration.
+The dark squares $U,V$ belong to $A$. A single route represents the
+remainder construction. The diagram is schematic.}
+
+Suppose the additional region contributes any integer $r$ with
+$0\le r<F$ independently of $I$. Then every number of the form
+\begin{equation}\label{eq:join}
+ r+\sum_{j\in I} w_j,\qquad I\subseteq\Int{0}{m},\qquad 0\le r<F,
+\end{equation}
+is attainable. Sections~\ref{sec:weights} and~\ref{sec:digits}--\ref{sec:fit}
+answer the two quantitative questions. How large must $F$ be to fill
+the gaps between subset sums? How much capacity can fit outside $A$?
+
+\lead{Proof strategy}
+We start well to the left of the middle of the antidiagonal, where the
+weights are exponentially smaller than $M$. Moving toward the middle,
+the next weight grows by a factor of at most two. This is slow enough
+for each new choice to extend the interval already covered.
+
+\newpage
+\section{From antidiagonal weights to an interval}\label{sec:weights}
+Set $c_j=\binom mj$, $s=\fl{3m/7}$ and $z=\fl{m/2}$. A binomial
+coefficient with a negative lower index is zero.
+
+\begin{lemma}\label{lem:reflection}
+We have $W\ge M-\binom{2m}{m+b}$ and $w_j\le c_j^2$ for every $j$.
+For $0\le j\le z$,
+\[
+ w_j\ge \left(c_j-\binom m{j-b}\right)^2
+ \ge (31/32)^2 c_j^2.
+\]
+\end{lemma}
+\begin{proof}
+Consider words of length $N$ with $j\le N/2$ right steps, and track
+$x-y$. The words that hit $b$ are counted by $\binom N{j-b}$.
+Indeed, exchange right and down steps up to and including the first
+hit of $b$. The new word has $j-b$ right steps and ends at
+$2j-N-2b\le-2b$. Reflecting up to its first hit of $-b$ inverts the map.
+
+All paths that avoid $b$ stay in $A$. Taking $(N,j)=(2m,m)$ gives the
+bound on $W$ by symmetry of the binomial coefficients. For a prefix
+ending at $P_j$, take $N=m$. The map $(x,y)\mapsto(m-y,m-x)$
+preserves $A$, exchanges $U,V$ and fixes $P_j$. Applying this map and
+reversing a prefix gives a suffix, and conversely. Thus $w_j$ is the
+square of the number of allowed prefixes, which is at most $c_j$.
+
+For $b\le j\le N/2$ the reflection term satisfies
+\begin{equation}\label{eq:tail}
+ \frac{\binom N{j-b}}{\binom Nj}
+ =\prod_{i=0}^{b-1}\frac{j-i}{N-j+i+1}
+ \le \prod_{i=0}^{b-1}\exp\!\left(-\frac{2i+1}{N}\right)
+ =e^{-b^2/N}.
+\end{equation}
+Indeed, each denominator is at most $N$ and exceeds its numerator by
+at least $2i+1$. The ratio is zero when $j<b$. Since $b>m/128$,
+for $N=m$ it is less than $e^{-m/16384}<1/32$.
+\end{proof}
+
+\begin{lemma}\label{lem:fill}
+If $F\ge c_s^2$ is an integer, the numbers in~\eqref{eq:join}
+fill $\Int{0}{W+F-1}$. Moreover $c_s^2<2^{69m/35}$.
+\end{lemma}
+\begin{proof}
+If $\Int{0}{H-1}$ is covered, an optional weight $w\le H$ extends the
+interval through $H+w-1$. Its new length $H+w$ is at least $2w$.
+This is the interval argument behind Brown's criterion~\cite{brown}.
+
+Start with $H=F$ and add $w_s\le c_s^2$. For $s<j\le z$, since $m\ge140$,
+\[
+ \frac{c_j}{c_{j-1}}=\frac{m-j+1}{j}
+ <\frac43+\frac{7}{3m}\le\frac{27}{20}.
+\]
+As $(27/20)^2<2(31/32)^2$, Lemma~\ref{lem:reflection} gives
+$w_j\le 2w_{j-1}$. Thus we may add all the weights through $w_z$ in
+order. All others fit because $w_j\le c_z^2\le 2w_z$.
+
+Finally, $c_s(3/4)^s\le(7/4)^m$ by the binomial theorem. Hence
+\[
+ (c_s^2)^{35}\le\big((7/4)^{70}(4/3)^{30}\big)^m<2^{69m},
+\]
+where the last comparison is $7^{70}<2^{69}4^{40}3^{30}$.
+\end{proof}
+
+To construct a board, traverse the weights in the reverse of the order
+used in the proof, skipping cells outside $A$. If the current target
+is at least the weight, keep the cell and subtract its weight. Otherwise
+close the cell. Either choice leaves a target in the preceding interval.
+The final remainder is less than $F$.
+
+\newpage
+\section{A block that multiplies and adds}\label{sec:digits}
+At an open cell the number of paths is the sum of the counts immediately
+above and to its left. A closed cell carries zero. The origin receives a
+single external unit. We use this recurrence to encode an integer, one
+digit at a time. The top row supplies a constant $1$ wherever it is open
+continuously from the origin.
+
+\lead{A five-column step}
+Let $R\ge2$, $0\le d<R$ and $u\ge2$. Put $v=u+R-1$. For a step
+beginning at column $c$, open the following cells in addition to the
+top supply. All ranges include both endpoints.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{3pt}
+\item Open columns $c,c+1$ from row $u$ to $v$, and row $v$ from
+column $c+2$ to $c+4$.
+\item If $d>0$, open column $c+3$ from row $0$ to $v$ and column
+$c+4$ from row $v-d+1$ to $v$.
+\end{itemize}
+Suppose the input immediately left of $(c,u)$ is $p$ and the only
+other input is the supply. Column $c$ copies $p$ and column $c+1$
+accumulates $Rp$. The gap in column $c+2$ separates this calculation
+from the digit. When $d>0$, column $c+3$ adds one at row $v$, and the
+part of column $c+4$ above that row contributes $d-1$ more. For $d=0$
+the bottom row carries $Rp$ unchanged. The output at $(c+4,v)$ is $Rp+d$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.01cm,y=-.53cm,every node/.style={font=\small}]
+\foreach \x in {0,...,4}{
+  \filldraw[fill=amber,draw=white] (\x-.5,-.5) rectangle ++(1,1);
+  \node[rust] at (\x,0) {1};
+  \foreach \y in {1,...,6}{\fill[line] (\x,\y) circle (.7pt);}
+}
+\foreach \y in {2,...,6}{
+  \foreach \x in {0,1}{\filldraw[fill=pale,draw=white] (\x-.5,\y-.5) rectangle ++(1,1);}
+  \node[sea] at (0,\y) {2};
+  \pgfmathtruncatemacro{\valuecell}{2*(\y-1)}
+  \node[sea] at (1,\y) {\valuecell};
+}
+\foreach \y in {1,...,5}{
+  \filldraw[fill=amber,draw=white] (2.5,\y-.5) rectangle ++(1,1);
+  \node[rust] at (3,\y) {1};
+}
+\foreach \y/\digit in {4/1,5/2}{
+  \filldraw[fill=amber,draw=white] (3.5,\y-.5) rectangle ++(1,1);
+  \node[rust] at (4,\y) {\digit};
+}
+\foreach \x/\digit in {2/10,3/11,4/13}{
+  \filldraw[fill=ink,draw=white] (\x-.5,5.5) rectangle ++(1,1);
+  \node[white] at (\x,6) {\digit};
+}
+\draw[->,ink] (-1.15,2)--(-.54,2);
+\node[left,ink] at (-1.1,2) {$p=2$};
+\draw[->,ink] (4.55,6)--(5.1,6);
+\node[right,ink] at (5.08,6) {$5\cdot 2+3=13$};
+\node[right,rust] at (4.54,0) {top supply};
+\node[left,ink] at (-.55,6) {$v$};
+\end{tikzpicture}
+\end{center}
+\figtext{2}{One step with $R=5$, $u=2$ and $d=3$. Entries are
+path counts. Dots denote closed cells. The next step starts immediately
+to the right of the output, on row $v$.}
+
+\lead{Writing a larger digit}
+Take $R=q=1024$, $t=5q$, $Y=4+q(R-1)$ and
+$B=\binom{2t-2}{t-1}$. Since $B\le 2^{2t-2}<R^q$, each
+$0\le D<B$ has a base-$R$ representation in exactly $q$ positions,
+allowing leading zeros. Let $X$ be the leftmost column of the block.
+Read the digits from most to least significant. For $i=0,\ldots,q-1$ take
+\[
+ c=X+2+5i,\qquad u=2+i(R-1).
+\]
+Keep $(X+1,2)$ closed, so the first input is zero. For $d>0$ the lower
+segment of column $c+4$ starts at $v-d+1\ge u+1\ge3$, clear of the
+supply. For $d=0$ it consists only of the output cell.
+
+For each pair of consecutive steps, column $c+4$ of the first ends at
+row $v$ and column $c+5$ of the second starts there below the supply.
+Their only connecting edge below row zero is $(c+4,v)\to(c+5,v)$.
+Each step therefore appends exactly one base-$R$ digit to the current
+value. The last output, at $(J,Y-2)$ with $J=X+t+1$, carries $D$.
+
+\newpage
+\section{Fitting the remainder into the square}\label{sec:fit}
+We now place the digit construction and an open square side by side
+in a repeated arrangement. All cells outside $A$ not specified as open
+are closed.
+
+\lead{One block}
+For a left column $X$ and a top row $y\ge Y$, put $e=y+t-1$.
+Open the $t\times t$ square from $(X,y)$ to $(X+t-1,e)$.
+The only possible input to the square is a value $p$ from the left
+at $(X,y)$. There are $B$ ways across the square, so its bottom
+right cell $(J-2,e)$ carries $Bp$. Above it, use Section~\ref{sec:digits}
+to write $D$. Continue its final column $J$ down to row $e$, and open
+the single cell $(J-1,e)$ between the two outputs.
+This yields $Bp+D$ at $(J,e)$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=-1cm,every node/.style={font=\small}]
+\draw[rust,line width=1.4pt] (-.5,0)--(9.4,0);
+\node[left,rust] at (-.52,0) {supply};
+\foreach \X/\Y/\d in {0/1.55/{D_0},5/3.05/{D_1}}{
+  \begin{scope}[shift={(\X,0)}]
+  \filldraw[draw=rust,fill=amber] (.6,.24) rectangle (4.4,1.12);
+  \foreach \i in {1.1,2,2.9,3.8}{\draw[rust] (\i,0)--(\i,.24);}
+  \node[rust] at (2.5,.68) {write $\d$};
+  \filldraw[draw=sea,fill=pale] (0,\Y) rectangle (3.65,\Y+1.5);
+  \node[sea] at (1.83,\Y+.75) {multiply by $B$};
+  \draw[->,rust,line width=.95pt] (4.4,1.12)--(4.4,\Y+1.34);
+  \draw[ink,line width=1.1pt] (3.65,\Y+1.5)--(4.4,\Y+1.5);
+  \fill[ink] (4.4,\Y+1.5) circle (2.5pt);
+  \end{scope}
+}
+\draw[->,ink,line width=1.1pt] (-.64,1.55)--(0,1.55);
+\node[left,ink] at (-.63,1.55) {$0$};
+\draw[->,ink,line width=1.1pt] (4.4,3.05)--(5,3.05);
+\node[below left,ink] at (4.4,3.12) {$D_0$};
+\draw[->,ink,line width=1.1pt] (9.4,4.55)--(10,4.55);
+\node[right,ink] at (10,4.55) {$BD_0+D_1$};
+\end{tikzpicture}
+\end{center}
+\figtext{3}{Two consecutive blocks, drawn schematically. Each shaded
+lower rectangle represents an open square. The dots are the only
+places where a digit joins the product.}
+
+Row $Y-1$ separates the digit calculation from the square, except
+at the carrying column $J$. Alongside the square, column $J-1$ is
+closed from row $y$ through $e-1$. Thus the digit cannot enter the
+square and the product cannot enter the carrying column early.
+
+\lead{Placement}
+With $t=5120$ and $Y=1\,047\,556$, define
+\[
+ X_0=a+Y+t+3,\qquad L=\fl{\frac{m-X_0}{t+3}}.
+\]
+For $\ell=0,\ldots,L-1$ use a block with
+\[
+ X_\ell=X_0+\ell(t+3),\quad y_\ell=Y+\ell(t-1),\quad
+ e_\ell=y_\ell+t-1,\quad J_\ell=X_\ell+t+1.
+\]
+Here $L\ge1$ by the hypothesis on $m$. For $\ell>0$ the preceding
+output is at $(X_\ell-2,y_\ell)$. Open $(X_\ell-1,y_\ell)$ to feed the
+next square. Outside $A$, column $X_\ell-1$ is otherwise closed
+below the supply. For $\ell=0$ the cell $(X_0-1,Y)$ is closed, so
+the first square has no input.
+Consequently the output of the last block is
+\[
+ r=\sum_{\ell=0}^{L-1}D_\ell B^{L-1-\ell}.
+\]
+As the digits vary independently, these outputs fill $\Int{0}{B^L-1}$.
+
+\newpage
+\section{Joining the regions and proving density}\label{sec:finish}
+\begin{lemma}\label{lem:join}
+Every number in~\eqref{eq:join} is attainable with $F=B^L$.
+\end{lemma}
+\begin{proof}
+Write $J_*=J_{L-1}$ and $e_*=e_{L-1}$. Open the supply on row zero
+from $a+2$ through $J_*$. Open row $e_*$ from $J_*$ to $m$, then
+column $m$ from $e_*$ through $m-a-2$. These ranges fit because
+\begin{equation}\label{eq:clear}
+ J_*=X_0+L(t+3)-2\le m-2,\qquad
+ X_\ell-e_\ell=a+4+4\ell.
+\end{equation}
+In particular $e_*\le m-a-2$. Beyond $J_*$ all cells above row $e_*$
+are closed, so the final horizontal segment feeds the exit only at
+$(m,e_*)$.
+
+Within block $\ell$, the difference $x-y$ is at least $X_\ell-e_\ell$.
+The connectors between blocks and the final horizontal segment also
+satisfy $x-y\ge a+4$. Only the top supply and the vertical exit can
+come closer to $A$. Each of these has $x-y\ge a+2$, with equality
+only at $(a+2,0)$ and $(m,m-a-2)$, respectively.
+
+A step changes $x-y$ by one. The only cells of $A$ where $x-y=a+1$
+are $U$ and $V$. The only directed edges between the two regions
+therefore leave $U$ to the right and enter $V$ from above.
+The prefix ending at $U$ is forced along the top row, and the suffix
+starting at $V$ is forced down the last column. Both are unaffected
+by the choice of $I$ because $a+1<m<2m-a-1$.
+
+A path either stays in $A$ or takes this excursion exactly once.
+The unit at $U$ supplies $(a+2,0)$. Section~\ref{sec:fit} gives $r$
+at $(J_*,e_*)$, and the final segment carries this value unchanged
+to $(m,m-a-2)$. Hence exactly $r$ paths take the excursion. Those
+staying in $A$ contribute $W(I)$ by~\eqref{eq:weights}.
+\end{proof}
+
+\lead{Capacity}
+Each block uses $t+3$ columns and encodes $\log_2 B$ bits.
+We need the resulting capacity to exceed the bound for $c_s^2$ in
+Lemma~\ref{lem:fill}. This explains the choice of a large square.
+The cost of the three extra columns per block is then small.
+
+The largest of the $2t-1$ entries in row $2t-2$ of Pascal's triangle
+is at least their average. Thus
+\[
+ B\ge\frac{2^{2t-2}}{2t-1}\ge 2^{10224}.
+\]
+Rounding down in the definition of $L$ costs at most one block. Since
+$m\ge2^{30}$, we have
+\[
+ 5123L\ge\frac{127}{128}m-1\,057\,802\ge\frac{99}{100}m.
+\]
+The second inequality uses $(7/3200)m\ge1\,057\,802$.
+It follows that
+\[
+ \log_2 F\ge10224L\ge\frac{10224\cdot99}{5123\cdot100}\,m
+ >\frac{69}{35}m.
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The capacity estimate and Lemma~\ref{lem:fill} give $F>c_s^2$. Lemmas~\ref{lem:fill}
+and~\ref{lem:join} now give every integer through $W+F-1$.
+Lemma~\ref{lem:reflection} gives~\eqref{eq:interval}.
+Every missing count in $\Int{0}{M}$ lies between $g_m$ and $M$, inclusive.
+Use~\eqref{eq:tail} with $N=2m$ and $j=m$ to obtain~\eqref{eq:error}.
+Finally $g_m\le M+1$ and $M\to\infty$, proving both limits.
+\end{proof}
+
+\newpage
+\section{How many integers are still missing?}\label{sec:holes}
+The exponential upper bound on the missing \emph{fraction} allows the
+number of missing counts to be large. To see that this actually occurs,
+we examine the cost of blocking a single cell.
+
+\begin{prop}\label{prop:holes}
+For $1\le d\le m$,
+\[
+ h_m\ge\binom md-2^{d(d+1)}.
+\]
+Consequently $h_m\ge 2^{(1-o(1))(\log_2 m)^2}$ as $m\to\infty$.
+\end{prop}
+
+\begin{proof}
+By transposing the grid if needed, write a cell as $(m-v,u)$ with
+$u+v\le m$. Its distance to the nearer of $(m,0)$ and $(0,m)$ is
+$u+v$. The number of all-open paths it lies on is
+\[
+ C(u,v)=\binom{m+u-v}{u}\binom{m-u+v}{v}.
+\]
+Every board on which this cell is blocked has at most $M_m-C(u,v)$
+paths. For $u+v<m$ we have
+\[
+ \frac{C(u+1,v)}{C(u,v)}
+  =\frac{(m+u-v+1)(m-u)}{(u+1)(m-u+v)}>1,
+\]
+since the numerator exceeds the denominator by $m(m-u-v)-v>0$.
+The same holds for incrementing $v$ by symmetry.
+
+On the layer $u+v=d$,
+\[
+ C(u,v)\ge\binom{m-v}{u}\binom{m-u}{v}\ge\binom md.
+\]
+For the second inequality, take a $d$-subset of $\Int{1}{m}$.
+Its smallest $u$ elements belong to $\Int{1}{m-v}$ and its largest
+$v$ to $\Int{u+1}{m}$. The pair of subsets determines the original
+set. By monotonicity, the bound holds at every distance at least $d$.
+
+Thus any board losing fewer than $\binom md$ paths is open except
+possibly in two corner triangles of $d(d+1)/2$ cells each. Among the
+largest $\binom md$ candidate counts, at most $2^{d(d+1)}$ occur.
+This proves the finite bound.
+
+For large $m$ put $\lambda=\log_2 m$ and
+$d=\fl{\lambda-2\log_2\lambda}$. Since
+$d\le\lambda-2\log_2\lambda$ and $\log_2 d\le\log_2\lambda$, we get
+$\lambda-\log_2 d-d-1\ge\log_2\lambda-1$. The product formula gives
+$\binom md\ge(m/d)^d$, so
+\[
+ \frac{2^{d(d+1)}}{\binom md}
+ \le 2^{-d(\lambda-\log_2 d-d-1)}
+ \le 2^{-d(\log_2\lambda-1)}\longrightarrow 0.
+\]
+Thus $h_m\ge(1-o(1))(m/d)^d$. Since $d\sim\lambda$ and
+$\log_2 d=o(\lambda)$, the exponent $d(\lambda-\log_2 d)$ in base
+two is $(1-o(1))\lambda^2$, as claimed.
+\end{proof}
+
+\lead{The first few losses}
+Since $C(1,0)=C(0,1)=m+1$ for $m\ge1$, a loss smaller than $m+1$
+can come only from the two corner cells themselves. Each is
+on a single path, and these paths are distinct. For $m\ge2$ the losses
+below $m+1$ are therefore $0,1,2$, with multiplicities $1,2,1$.
+This accounts for the missing count $20-3=17$ in the opening example.
+For every $m\ge3$, losses $3$ through $m$ give a forbidden interval of
+$m-2$ consecutive integers near the maximum.
+
+\newpage
+\section{Grid size and related work}\label{sec:context}
+\lead{Minimum side length}
+Let $N(K)$ be the least side length of a square that can realize each
+integer from $0$ through $K$, with a separate board allowed for each
+integer. The density theorem gives the first two terms of its growth.
+
+\begin{cor}\label{cor:size}
+As $K\to\infty$,
+\[
+ N(K)=\log_4 K+\tfrac12\log_4\log_4 K+O(1).
+\]
+\end{cor}
+\begin{proof}
+Put $m=N(K)-1$. Theorem~\ref{thm:main} ensures existence, and $m$
+tends to infinity because $K\le M_m$. By minimality, the square of
+side $m$ misses some integer at most $K$. Thus
+$g_{m-1}\le K\le M_m$. As $g_{m-1}/M_{m-1}\to1$ and
+$M_m/M_{m-1}=4-2/m$, we have $K=\Theta(M_m)$.
+Stirling's formula gives $M_m\sim 4^m/\sqrt{\pi m}$. Taking logarithms,
+\[
+ \log_4 K=m-\tfrac12\log_4 m+O(1).
+\]
+First this gives $m\sim\log_4 K$. Substituting into the logarithmic
+term and adding one proves the assertion.
+\end{proof}
+
+\lead{Prescribing a path count}
+The 2024 Western European Olympiad in Informatics problem
+\emph{Mazes}~\cite{weoi} asks for a grid with a given count
+$K\le10^{18}$, allowing both dimensions to be chosen up to $200$.
+Mahajan's solution~\cite{mahajan} builds powers of two and selects
+exits. Our construction uses a large binomial multiplier in the
+remainder region. Its purpose is to make a long interval fit alongside
+a region that retains almost all paths of the original square.
+
+\lead{Linear extensions}
+Kravitz and Sah~\cite[Theorem 1.1]{ks} construct posets on $k$
+elements whose linear extension counts cover an initial interval
+through $\exp(c k/\log k)$ for an absolute $c>0$ and large $k$.
+Chan and Pak~\cite[Corollary 1.7]{cp} prove density one in
+$\Int{1}{\fl{C^k}}$ for some $C>1$, for counts of posets of size at
+most $k$. Their proof uses width-two constructions. Such extensions
+correspond to paths between two boundary paths~\cite[Lemma 2.1]{cpp}.
+Our masks allow arbitrary interior holes, and our denominator is the
+entire range for the prescribed square. Theorem~\ref{thm:main} makes no
+claim about the first missing count for width-two posets.
+
+\lead{Random obstacles}
+Seeger and Hartmann~\cite{sh} study the distribution of the logarithm
+of the positive path count in directed site percolation. A count realized
+by a single board and one realized by many boards contribute equally to
+$|S_m|$. The distinction is essential near the maximum, where the
+multiplicities can be very small.
+
+\lead{Open question}
+How large is $\log h_m$? Proposition~\ref{prop:holes} gives a lower
+bound of order $(\log m)^2$, while Theorem~\ref{thm:main} leaves room
+for growth of order $m$. Does $\log h_m=o(m)$ hold?
+
+\newpage
+\section{Formal verification}\label{sec:formal}
+The Lean~4.19.0 development uses only the bundled standard library.
+It relates Boolean boards and the cell recurrence to duplicate-free lists
+of paths and verifies that $h_m$ counts the missing values in $\Int{0}{M_m}$.
+Write $n=m+1$ for the side length used by \texttt{densityOne} and
+$s_n=\fl{\log_2 n}+1$ for its binary length.
+The first three results are in \texttt{Grid.Density} and the rest in \texttt{Grid}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Lean theorem} & \textbf{Statement verified}\\
+\midrule
+\texttt{denseInterval} & The interval in~\eqref{eq:interval} for $m\ge2^{30}$.\\
+\texttt{densityOne} & For each $D\in\mathbb N$, eventually $D h_m\le M_m$.\\
+\texttt{exponentialDensity} &
+$2^{\fl{m/24576}}\max\{h_m,M_m+1-g_m\}\le M_m$ for $m\ge2^{30}$.\\
+\midrule
+\texttt{missingBound} & The finite lower bound in Proposition~\ref{prop:holes}.\\
+\texttt{holesRate} & For each positive integer $D$, eventually $h_m^D\ge 2^{(D-1)s_n^2}$.\\
+\texttt{superPolynomial} & For each $p\in\mathbb N$, eventually $h_m>n^p$.\\
+\texttt{exactTop} & The multiplicities for losses below $n$ in Section~\ref{sec:holes}.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For \texttt{exponentialDensity}, consecutive coefficients in row $2m$
+grow by a factor of at least $257/255$ up to index $255m/256$.
+Starting at $m-b$ leaves room for $\fl{m/24576}$ groups of $96$ steps,
+each at least doubling the coefficient. The real estimate~\eqref{eq:tail},
+the real asymptotic deductions and Corollary~\ref{cor:size} are proved on paper.
+
+The two constructions give the same count. Lean extends the supply across
+the top row and closes cells of zero tally. The extra top cells have no
+open edge downwards, and no complete path visits a zero-tally cell.
+
+\lead{Research disclosure}
+Under human direction, GPT-6.3 Astra developed the mathematics, wrote
+the manuscript and produced the Lean proofs. Separate AI sessions using
+Claude Opus~5.5 and GPT-6.3 Astra reviewed the first draft. This revision
+incorporates their comments. There has been no human peer review.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\markboth{Formal verification and references}{}
+\setlength{\itemsep}{3pt plus 1pt}
+\bibitem{brown} J.~L. Brown, Jr.,
+\emph{Note on complete sequences of integers},
+Amer. Math. Monthly \textbf{68} (1961), 557--560.
+\doi{10.2307/2311150}.
+
+\bibitem{cp} S.~H. Chan and I. Pak,
+\emph{Linear extensions and continued fractions},
+European J. Combin. \textbf{122} (2024), 104018.
+\doi{10.1016/j.ejc.2024.104018}.
+
+\bibitem{cpp} S.~H. Chan, I. Pak and G. Panova,
+\emph{Extensions of the Kahn--Saks inequality for posets of width two},
+Combin. Theory \textbf{3} (2023), no.~1, paper 8.
+\doi{10.5070/C63160421}.
+
+\bibitem{ks} N. Kravitz and A. Sah,
+\emph{Linear extension numbers of $n$-element posets},
+Order \textbf{38} (2021), 49--66.
+\doi{10.1007/s11083-020-09527-2}.
+
+\bibitem{mahajan} S. Mahajan,
+\href{https://blog.suneetmahajan.com/posts/weoi-2024-editorial/}{\emph{Western European Olympiad in Informatics 2024 editorial}},
+section on Mazes, 14 July 2024.
+
+\bibitem{oeis} J.~T. Rascoe,
+\href{https://oeis.org/A380392}{\emph{A380392}},
+The On-Line Encyclopedia of Integer Sequences, OEIS Foundation Inc.,
+2025. Accessed 12 December 2026.
+
+\bibitem{sh} L. Seeger and A.~K. Hartmann,
+\emph{Distribution of the number of paths in two-dimensional directed percolation},
+Entropy \textbf{27} (2025), 1008. \doi{10.3390/e27101008}.
+
+\bibitem{weoi} Western European Olympiad in Informatics,
+\href{https://training.olinfo.it/files/b28f63a0b2dc8dc29a3a7c7202c127c50f8d73bc/testo.pdf}{\emph{Mazes}},
+official problem statement, London, 29 June 2024.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,87 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Checking Grid.lean
+Checking Words.lean
+'Grid.wordEquivalence' depends on axioms: [propext, Quot.sound]
+Checking Digits.lean
+Checking Pascal.lean
+Checking Blocks.lean
+Checking Packing.lean
+Checking Bound.lean
+'Grid.fullInterval' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Gap.lean
+'Grid.gapExists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.gapBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.supportBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Audit.lean
+'Grid.wordInterval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.mainResult' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.uniqueGap' depends on axioms: [propext, Quot.sound]
+'Grid.regression2056' depends on axioms: [propext, Quot.sound]
+'Grid.noStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Loss.lean
+'Grid.awayFromCorners' depends on axioms: [propext, Quot.sound]
+Checking Holes.lean
+'Grid.upperTail' depends on axioms: [propext, Quot.sound]
+'Grid.missingBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Scarcity.lean
+'Grid.explicitHoles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.holesRate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.superPolynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Counts.lean
+'Grid.openMaximum' depends on axioms: [propext, Quot.sound]
+'Grid.holesMeaning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.example100' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Corners.lean
+'Grid.boardEquivalence' depends on axioms: [propext, Quot.sound]
+'Grid.onlyPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.pairCount' depends on axioms: [propext, Quot.sound]
+'Grid.pairUnique' depends on axioms: [propext, Quot.sound]
+Checking Frequencies.lean
+'Grid.frequencyUnique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.topFrequency' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.exactTop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.zeroFrequency' depends on axioms: [propext, Quot.sound]
+Checking Boundary.lean
+'Grid.neClass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.nearLoss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Eight.lean
+'Grid.forbiddenInterval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.boundaryCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.decodeBoard' depends on axioms: [propext, Quot.sound]
+'Grid.allEight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.eightAtBoundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Capacity.lean
+'Grid.Density.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Interval.lean
+'Grid.Density.interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.Density.coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Density.lean
+'Grid.Density.smallTail' depends on axioms: [propext, Quot.sound]
+'Grid.Density.geometricInterval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.Density.densityFromGeometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Reflection.lean
+'Grid.Density.mirrorBound' depends on axioms: [propext, Quot.sound]
+'Grid.Density.bandMass' depends on axioms: [propext, Quot.sound]
+'Grid.Density.densityReduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Cut.lean
+'Grid.Density.gatedLine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.Density.cutExact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.Density.needsJoin' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Select.lean
+'Grid.Density.chooseGates' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Strip.lean
+'Grid.Density.stripBlocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.Density.fine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Join.lean
+'Grid.Density.combined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.Density.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.Density.denseInterval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.Density.densityOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Decay.lean
+'Grid.Density.expTail' depends on axioms: [propext, Quot.sound]
+'Grid.Density.exponentialDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS: all 26 modules and 59 axiom reports
